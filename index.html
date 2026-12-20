@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A head-worn logger for wave-slam exposure in Coast Guard boat crews</title>
+<meta name="description" content="Design report on the G-Force Exposure Logger: a head-worn band that records the wave-slam accelerations Coast Guard small-boat crews absorb, with results from the first prototype test.">
+<meta property="og:type" content="article">
+<meta property="og:title" content="A head-worn logger for wave-slam exposure in Coast Guard boat crews">
+<meta property="og:description" content="Design report on the G-Force Exposure Logger, with results from the first prototype test.">
+<meta property="og:image" content="https://ellabellae.github.io/gforce-logger/img/cad.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,500;0,8..60,600;1,8..60,400&display=swap" rel="stylesheet">
+<style>
+/* One 680px reading column on warm paper. Serif for reading, sans for labels, tables and captions.
+   Wide figures break out to 920px. No accent color; rules and weight carry the hierarchy. */
+:root{
+  color-scheme:light;
+  --paper:#faf9f6; --ink:#1a1a18; --soft:#63625b; --rule:#dedcd3; --fig:#ffffff; --link:#1d3557;
+  --serif:"Source Serif 4","Iowan Old Style","Palatino Linotype",Georgia,serif;
+  --sans:"Instrument Sans","Helvetica Neue",Helvetica,Arial,sans-serif;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);font:400 19px/1.65 var(--serif);-webkit-font-smoothing:antialiased}
+main{padding:0 22px 96px}
+.col{max-width:680px;margin-left:auto;margin-right:auto}
+.wide{max-width:920px;margin-left:auto;margin-right:auto}
+p{margin:0 0 1.15em}
+a{color:var(--link);text-decoration-thickness:1px;text-underline-offset:3px}
+a:focus-visible{outline:2px solid var(--link);outline-offset:3px}
+img{display:block;max-width:100%;height:auto}
+
+/* Header */
+.masthead{padding:28px 0 0;font:500 14px/1.4 var(--sans);color:var(--soft);display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.masthead b{color:var(--ink);font-weight:600}
+header.title{padding:72px 0 0}
+.kicker{font:500 14px/1.4 var(--sans);color:var(--soft);margin:0 0 18px}
+h1{font:500 clamp(34px,6.2vw,52px)/1.1 var(--serif);letter-spacing:-0.012em;margin:0;text-wrap:balance}
+.standfirst{font-size:22px;line-height:1.5;color:var(--soft);margin:22px 0 0}
+.byline{margin:36px 0 0;padding:16px 0;border-top:1px solid var(--rule);border-bottom:1px solid var(--rule);display:flex;flex-wrap:wrap;gap:6px 36px;font:400 15px/1.5 var(--sans);color:var(--soft)}
+.byline b{font-weight:500;color:var(--ink)}
+
+/* Body */
+.summary{margin:44px auto 0;padding:0}
+.summary h2{font:600 14px/1.4 var(--sans);letter-spacing:.02em;margin:0 0 10px}
+.summary ul{margin:0;padding-left:1.1em}
+.summary li{margin:0 0 .5em}
+section{margin-top:64px}
+h2{font:500 30px/1.2 var(--serif);letter-spacing:-0.008em;margin:0 0 18px;text-wrap:balance}
+h3{font:600 15px/1.4 var(--sans);margin:34px 0 10px}
+blockquote{margin:28px 0;padding:0 0 0 22px;border-left:2px solid var(--ink);font-size:21px;line-height:1.5}
+
+/* Figures and tables */
+figure{margin:40px auto 0}
+.plate{background:var(--fig);border:1px solid var(--rule);padding:12px}
+figcaption,.tcap{font:400 14.5px/1.5 var(--sans);color:var(--soft);margin-top:12px}
+figcaption b,.tcap b{font-weight:600;color:var(--ink)}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;align-items:stretch}
+.plate.photo{position:relative;min-height:340px}
+.plate.photo img{position:absolute;top:12px;left:12px;width:calc(100% - 24px);height:calc(100% - 24px);object-fit:cover;object-position:center 30%}
+.tablewrap{margin:36px auto 0;overflow-x:auto}
+table{width:100%;border-collapse:collapse;font:400 15.5px/1.5 var(--sans);border-top:1.5px solid var(--ink);border-bottom:1.5px solid var(--ink)}
+th{text-align:left;font-weight:600;padding:10px 16px 10px 0;border-bottom:1px solid var(--ink);vertical-align:bottom}
+td{padding:11px 16px 11px 0;border-top:1px solid var(--rule);vertical-align:top}
+tbody tr:first-child td{border-top:0}
+th:last-child,td:last-child{padding-right:0}
+td.res{font-weight:600;white-space:nowrap}
+.tcap{margin:0 0 12px}
+
+/* End matter */
+.end{margin-top:72px;padding-top:22px;border-top:1px solid var(--rule);font:400 15px/1.6 var(--sans);color:var(--soft)}
+.end h2{font:600 14px/1.4 var(--sans);letter-spacing:.02em;color:var(--ink);margin:0 0 8px}
+.end p{margin:0 0 20px}
+@media (max-width:640px){
+  body{font-size:18px}
+  header.title{padding-top:48px}
+  .standfirst{font-size:20px}
+  .two{grid-template-columns:1fr}
+  section{margin-top:52px}
+}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+
+<div class="masthead col">
+  <span><b>G-Force Exposure Logger</b></span>
+  <span>Design report</span>
+</div>
+
+<header class="title col">
+  <p class="kicker">Medical device design</p>
+  <h1>A head-worn logger for wave-slam exposure in Coast Guard boat crews</h1>
+  <p class="standfirst">Small-boat crews take wave slams on every rough-water run, and no one measures what reaches each person's head. This report covers the device we designed to log it, and what the first prototype test did and did not show.</p>
+  <div class="byline">
+    <span><b>Ella Etchandy</b> and a five-person design team</span>
+    <span>Duke Biomedical Engineering</span>
+    <span>December 2026</span>
+  </div>
+</header>
+
+<div class="summary col">
+  <h2>Summary</h2>
+  <ul>
+    <li>Coast Guard small-boat crews absorb repeated wave-slam accelerations over a career, with no per-person record of head exposure.</li>
+    <li>We designed an open-ear band with three motion sensors that logs every slam and compares each session with that person's own baseline.</li>
+    <li>A first two-sensor prototype captured every phase of a landing impact on both sides of the head. At 100 Hz its peak values are not yet reliable, and the next test is designed to fix that.</li>
+  </ul>
+</div>
+
+<section class="col">
+  <h2>The problem</h2>
+  <p>U.S. Coast Guard small-boat crews run search-and-rescue and law-enforcement missions from small, fast boats. In rough water a hull launches off one wave and slams into the next. Each slam sends a short acceleration pulse through the hull, into the deck or seat, and up through the body to the head. Missions can last 4 to 12 hours, and over a career the slams add up to millions.</p>
+  <p>A slam accelerates the whole body. The head lags on the neck and the brain lags inside the skull, which stretches nerve fibers. Repeated slams that never cause a diagnosed concussion can still injure the brain. Crews show measurable cognitive impairment shortly after rough runs, and the long-term symptoms overlap with post-traumatic stress, so brain injury is often mislabeled or missed.</p>
+  <blockquote>Coast Guard small-boat crews need a way to know how much wave-slam head acceleration each crew member absorbs over a career, so that medical and brain-health programs can identify who needs screening and adjust exposure, and each member has evidence of exposure for long-term care.</blockquote>
+  <h3>What exists today</h3>
+  <p>The slam data available today come from accelerometers on hulls and decks, and a boat-mounted logger gives one number for the whole boat. Head sensors built for other settings do not fit the job. Helmet-mounted sensors move with the helmet, not the head. Instrumented mouthguards couple most tightly to the skull, but boat operators rejected them because they interfered with radio calls. Skin patches are the least obtrusive and the least accurate, and they lose adhesion when wet.</p>
+</section>
+
+<section>
+  <div class="col">
+    <h2>The design</h2>
+    <p>The band is shaped like bone-conduction sports headphones. It hooks behind each ear and leaves the ear canal open. A thin pod sits on the bone behind each ear, and a spring band holds the pods against the head and carries the wiring to a sealed pod at the back of the skull.</p>
+  </div>
+  <figure class="wide">
+    <div class="plate"><img src="img/cad.png" width="1364" height="604" alt="CAD model of the band on a head form, next to an exploded view of the back pod showing the shell, charging coil, battery, circuit board and skin-side cover."></div>
+    <figcaption class="col"><b>Figure 1.</b> CAD model of the band. Left: as worn, with ear hook, side pods, spring band and back pod. Right: the back pod, about 60 × 30 × 13 mm. Sizes are estimates.</figcaption>
+  </figure>
+  <div class="col">
+    <p style="margin-top:36px">Three sensors, not one, for two reasons. On a rigid head all three must agree once their readings are referred to the head's center of gravity, so a pod that has shifted shows up in the data. And the differences between pods give angular acceleration about all three axes, without differentiating noisy gyroscope data. Slams mostly pitch the head forward and back, which is why the third sensor sits at the rear.</p>
+    <p>The band is an exposure logger, not a diagnostic tool. It records every slam and sets no injury limit, because no validated limit exists for repeated slams.</p>
+  </div>
+  <div class="tablewrap col">
+    <p class="tcap"><b>Table 1.</b> Main components of the band.</p>
+    <table>
+      <thead><tr><th>Component</th><th>Part</th><th>Role</th></tr></thead>
+      <tbody>
+        <tr><td>Motion sensor, one per pod</td><td>ST LSM6DSV320X</td><td>Acceleration to ±320&nbsp;g and rotation to ±4000&nbsp;°/s</td></tr>
+        <tr><td>Contact sensor, one per pod</td><td>Optical</td><td>Confirms the pod is against the head</td></tr>
+        <tr><td>Microcontroller</td><td>Nordic nRF52840</td><td>Finds and processes events, keeps the clock, Bluetooth Low Energy</td></tr>
+        <tr><td>Memory</td><td>4 Gbit flash</td><td>Stores event records on the band</td></tr>
+        <tr><td>Wake sensor</td><td>ADXL367</td><td>Detects that the boat is underway</td></tr>
+        <tr><td>Power</td><td>Li-ion, about 200&nbsp;mAh</td><td>Charged wirelessly in a case; the pod has no ports</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section>
+  <div class="col">
+    <h2>The system</h2>
+    <p>The band is one of three parts. Each boat carries a reference unit that detects hull slams and keeps the master clock, so head events can be lined up with hull slams. Back at the station, bands charge in a case and offload their records to a computer that builds a personal baseline for each crew member and flags sessions well above it.</p>
+  </div>
+  <figure class="col">
+    <div class="plate"><img src="img/block.png" width="1400" height="1368" alt="Block diagram showing the head-worn band with its side pods and back pod, the boat reference unit, the charging case and the station computer, linked by wired data, Bluetooth and power connections."></div>
+    <figcaption><b>Figure 2.</b> Block diagram of the exposure logger. Solid arrows are wired data, dotted blue arrows are Bluetooth Low Energy, and dashed gold arrows are power.</figcaption>
+  </figure>
+</section>
+
+<section>
+  <div class="col">
+    <h2>First test</h2>
+    <p>The goal of the first test was narrow: show that sensors mounted on the head pick up a landing impact, and check whether the measured peak rises with drop height. The prototype was two LSM6DS3 motion sensors on a headstrap, one over the bone behind each ear, wired to an Arduino Uno and logged on a laptop at 100 Hz with a ±16 g range.</p>
+    <p>One team member stood still for about two seconds, stepped off a stair, and landed on both feet with knees as straight as possible to keep damping low. We ran three trials from one stair (6.5 in), three from two stairs and two from three stairs.</p>
+  </div>
+  <figure class="wide">
+    <div class="two">
+      <div class="plate photo"><img src="img/prototype.jpg" width="590" height="640" alt="Back of a person's head with a small sensor strapped behind each ear and thin wires running down the back."></div>
+      <div class="plate"><img src="img/waveform.png" width="1200" height="1066" alt="Line chart of acceleration magnitude in g over 1.5 seconds for two sensors. Both hold at 1 g, rise to about 1.5 g at push-off, fall near 0 g in free fall, then spike to about 8 g at landing."></div>
+    </div>
+    <figcaption class="col"><b>Figure 3.</b> Left: the two sensors mounted behind the ears. Right: acceleration magnitude for a one-stair drop, trial 3. A is standing still, B is push-off, C is free fall and D is landing.</figcaption>
+  </figure>
+  <div class="col">
+    <p style="margin-top:36px">The waveform matched what a drop landing should look like. Every trial showed a steady 1 g while standing, a bump of about 1.5 g at push-off, a fall to about 0 g in the air, and a sharp spike at landing. Each phase was easy to pick out from the raw trace with no post-processing, and the shape was consistent between the two sensors.</p>
+    <p>The peak values were not consistent. Mean peak acceleration showed no clear trend with drop height, even though impact speed rises from about 1.8 to 3.1 m/s across the three heights.</p>
+  </div>
+  <figure class="col">
+    <div class="plate"><img src="img/peaks.png" width="1200" height="1066" alt="Chart of mean peak acceleration against drop height for two sensors with error bars. Sensor 1 reads about 9.0, 8.5 and 9.3 g. Sensor 2 reads about 7.8, 7.6 and 9.5 g."></div>
+    <figcaption><b>Figure 4.</b> Mean peak acceleration against drop height for each sensor. Error bars are the standard deviation across trials (n = 3, 3 and 2).</figcaption>
+  </figure>
+  <div class="tablewrap col">
+    <p class="tcap"><b>Table 2.</b> Results against the success criteria set before testing.</p>
+    <table>
+      <thead><tr><th>Criterion</th><th>What we saw</th><th>Result</th></tr></thead>
+      <tbody>
+        <tr><td>All four phases of the jump appear in both sensors in every trial</td><td>Present in every trial</td><td class="res">Met</td></tr>
+        <tr><td>Left and right mean peaks agree within ±15%</td><td>Differences of about 13%, 11% and 2% at one, two and three stairs</td><td class="res">Met</td></tr>
+        <tr><td>Free-fall time within 20 ms of the predicted 0.18, 0.26 and 0.32 s</td><td>About 0.2 s for the one trial plotted; the others were not checked</td><td class="res">Partly checked</td></tr>
+        <tr><td>Mean peak rises with each drop height</td><td>Sensor 1: 9.0, 8.5, 9.3 g. Sensor 2: about 7.8, 7.6, 9.5 g</td><td class="res">Not met</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="col">
+  <h2>Limits of this test, and the next one</h2>
+  <p>Two things most likely hid the height trend. The first is sampling rate. At 100 Hz one sample arrives every 10 ms, which is longer than the landing spike itself, so the recorded peak depends on where the samples happen to fall. The true peak was probably higher than the 8 g we recorded. The second is the body. Even landing stiff-legged, the ankles, knees, spine and neck absorb the impact before it reaches the head, and by a different amount each time.</p>
+  <p>A stair jump is also not a boat slam. Here the load enters through the legs and is mostly vertical. A seated crew member takes the slam through the seat and spine, often with a sideways or rotational component, and we did not analyze the gyroscope data in this round. Two or three trials per height are too few to estimate trial-to-trial spread.</p>
+  <p>The next test raises the sampling rate to 1.66 kHz and takes the body out of the loop: an instrumented headform dropped from fixed heights and angles, checked against a reference accelerometer, with a seat-cushion condition and more repeats per condition. As a functional demo the first test worked. Peak magnitudes need that characterization before they can be trusted, and trusted peaks are the main requirement for logging exposure.</p>
+</section>
+
+<div class="end col">
+  <h2>Who informed the work</h2>
+  <p>The need and the design inputs came from interviews with a Coast Guard surfman, a Navy physiologist, a researcher at the Uniformed Services University and a retired Coast Guard engineer. Two former fast-boat operators advise the team.</p>
+  <h2>Contributions</h2>
+  <p>This is a team project for Medical Device Design at Duke University. Ella Etchandy wrote the problem definition and need statement, led the user research and outreach to operators, and planned the first test rig. Figures and data are from the team's design history file, December 2026.</p>
+</div>
+
+</main>
+</body>
+</html>
